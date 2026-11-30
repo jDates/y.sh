@@ -36,10 +36,17 @@ const wi=document.getElementById("wi");document.getElementById("ws").onclick=sen
 /* שחזור שיחה בין עמודים / התחלה חדשה */
 if(H.some(e=>e.k==="o")){for(const e of H){if(e.k==="b")mkBot(e.t,e.tm);else if(e.k==="m")mkMe(e.t,e.tm);else if(e.k==="o")mkOpts(1);else if(e.k==="a")mkActs(e.h)}scroll()}
 else{H=[];try{sessionStorage.removeItem(KEY)}catch(_){}
- run(async()=>{await sleep(700);await bot("שלום, ברוכים הבאים לי.ש פתרון!");await bot("שמי יוסף שורקי 😊");await bot("אשמח לתת לך שירות בתחומי התקשורת, מתח נמוך, בית חכם, אינטרנט, מחשבים, WiFi, התקנות ועוד.");await bot("מה בדיוק מעניין אותך?");opts()})}
+ const go0=()=>run(async()=>{await sleep(400);await bot("שלום, ברוכים הבאים לי.ש פתרון!");await bot("נשמח לתת לכם שירות בתחומי התקשורת, מתח נמוך, בית חכם, אינטרנט, מחשבים, WiFi, התקנות ועוד.");await bot("מה בדיוק מעניין אותך?");opts()});new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();go0()}},{threshold:.25}).observe(document.getElementById("chat"))}
 })();
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".yt");if(!b)return;
  const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+b.dataset.id+"?autoplay=1&rel=0&playsinline=1";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.title=b.getAttribute("aria-label");f.style.cssText="width:100%;height:100%;border:0";
  const w=document.createElement("div");w.className="pj";w.append(f);b.replaceWith(w)});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".pa");if(!a)return;const g=a.parentNode.querySelector(".pgrid");g.scrollBy({left:(a.classList.contains("pl")?-1:1)*g.clientWidth*.8,behavior:RM0()?"auto":"smooth"})});
 function RM0(){return matchMedia("(prefers-reduced-motion:reduce)").matches}
+
+(()=>{const of=document.getElementById("of");if(of)of.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(of),g=k=>(f.get(k)||"").toString().trim();
+ const t="שלום, הגעתי דרך האתר של י.ש פתרון ואני מעוניין בהזמנת שירות.\nשירות: "+g("s")+"\nשם: "+g("n")+"\nטלפון: "+g("p")+(g("t")?"\nסוג נכס: "+g("t"):"")+(g("c")?"\nעיר: "+g("c"):"")+(g("d")?"\nפירוט: "+g("d"):"");
+ window.open(window.SITE.wa+"?text="+encodeURIComponent(t),"_blank","noopener")});
+ if(!document.getElementById("order"))return;const T=[...document.querySelectorAll(".tabs a")];
+ const ob=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)T.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="/#"+x.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
+ ["top","services","projects","order","faq","contact"].forEach(i=>{const x=document.getElementById(i);if(x)ob.observe(x)})})();
