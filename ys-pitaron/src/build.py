@@ -14,6 +14,8 @@ I = {  # אייקונים (stroke, 24x24)
  "chat": '<path d="M4 5h16v11H9l-5 4z"/>', "alarm": '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/>', "wa": '<path d="M3 21l1.5-5A9 9 0 1 1 8 19.5z"/>'}
 def ic(k, c="ic"): return f'<svg class="{c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{I[k]}</svg>'
 
+I.update({"plus":'<path d="M12 5v14M5 12h14"/>',"grid":'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',"img":'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',"phone":'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',"bolt":'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',"arrow":'<path d="M19 12H5M11 6l-6 6 6 6"/>',"check":'<path d="M5 12l4 4 10-10"/>'})
+COL = {"security-cameras":"#ff8a1f","alarm-systems":"#ef4444","intercom":"#a855f7","smart-home":"#22c55e","wifi-network":"#38bdf8","communication":"#eab308","music":"#ec4899","tool":"#14b8a6"}
 # שירותים עם עמוד ייעודי
 SERVICES = [
  dict(slug="security-cameras", icon="cam", name="מצלמות אבטחה", title="התקנת מצלמות אבטחה לבית ולעסק", desc="התקנת מצלמות אבטחה לבית ולעסק: תכנון, התקנה והגדרת צפייה מרחוק מהנייד. קבלו הצעת מחיר בוואטסאפ.",
@@ -84,16 +86,18 @@ def head(title, desc, path, extra=""):
     elif GA4: g += f"<script async src='https://www.googletagmanager.com/gtag/js?id={GA4}'></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA4}')</script>"
     u = DOMAIN + path
     return f'''<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{u}"><meta name="theme-color" content="#000000">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{u}"><meta name="theme-color" content="#060a12">
 <meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="{NAME}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{u}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">{g}{extra}</head><body>'''
 def ld(*o): return '<script type="application/ld+json">' + json.dumps(list(o) if len(o) > 1 else o[0], ensure_ascii=False) + "</script>"
 def header():
     nav = "".join(f'<a href="/{s["slug"]}">{s["name"]}</a>' for s in SERVICES[:4])
-    return f'<a class="skip" href="#main">דלגו לתוכן</a><header class="top"><a class="logo" href="/"><b>י.ש</b> פתרון</a><nav aria-label="ראשי">{nav}<a href="/#contact">צור קשר</a></nav><a class="btn sm" href="tel:{TEL}">{PHONE}</a></header>'
+    return f'<a class="skip" href="#main">דלגו לתוכן</a><header class="top"><div class="hr"><a class="chip" href="tel:{TEL}"><span class="dot"></span>{PHONE}</a><a class="wab" href="{wa("שלום, הגעתי דרך האתר של י.ש פתרון ואשמח לפרטים.")}" target="_blank" rel="noopener" aria-label="וואטסאפ">{ic("wa")}</a></div><nav aria-label="ראשי">{nav}<a href="/#contact">צור קשר</a></nav><a class="logo" href="/">{ic("bolt","bolt")}<span><b>י.ש</b> פתרון<small>מתח נמוך · תקשורת · בית חכם</small></span></a></header>'
+TABS = [("/#top","בית","home"),("/#services","שירותים","grid"),("/#projects","פרויקטים","img"),("/#order","הזמנה","plus"),("/#faq","שאלות","check"),("/#contact","קשר","phone")]
 def footer():
     ls = "".join(f'<a href="/{s["slug"]}">{s["name"]}</a>' for s in SERVICES)
-    return f'<footer><div class="wrap fgrid"><div><b>{NAME}</b><p>{TAG}.</p><a href="tel:{TEL}">{PHONE}</a></div><nav aria-label="שירותים">{ls}</nav></div><p class="copy">© {NAME}. כל הזכויות שמורות ל Claude & ChatGPT.</p></footer><a class="fwa" href="{wa("שלום, הגעתי דרך האתר של י.ש פתרון ואשמח לפרטים.")}" target="_blank" rel="noopener" aria-label="שלחו הודעה בוואטסאפ">{ic("wa")}</a>'
+    tabs = "".join(f'<a href="{h}">{ic(k)}<span>{n}</span></a>' for h, n, k in TABS)
+    return f'<footer><div class="wrap fgrid"><div><b>{NAME}</b><p>{TAG}.</p><a href="tel:{TEL}">{PHONE}</a></div><nav aria-label="שירותים">{ls}</nav></div><p class="copy">© {NAME}. כל הזכויות שמורות ל Claude &amp; ChatGPT.</p></footer><nav class="tabs" aria-label="ניווט תחתון">{tabs}</nav>'
 def write(p, s):
     f = os.path.join(OUT, p); os.makedirs(os.path.dirname(f), exist_ok=True); open(f, "w", encoding="utf-8").write(s)
 def li(a): return "".join(f"<li>{E(x)}</li>" for x in a)
@@ -132,12 +136,20 @@ for ln in open(vf, encoding="utf-8").read().splitlines() if os.path.exists(vf) e
     if m: pj += f'<button type="button" class="pj yt" data-id="{m[1]}" aria-label="נגן סרטון: {E(cap or "עבודה של " + NAME)}"><img src="https://i.ytimg.com/vi/{m[1]}/hqdefault.jpg" alt="{E(cap or "סרטון עבודה של " + NAME)}" loading="lazy" decoding="async"><i aria-hidden="true"></i><span>{E(cap)}</span></button>'
 projects_html = f'<div class="pw"><button type="button" class="pa pl" aria-label="גלילה שמאלה">‹</button><div class="pgrid" tabindex="0" aria-label="גלריית עבודות">{pj}</div><button type="button" class="pa pr" aria-label="גלילה ימינה">›</button></div>' if pj else '<p class="note">אנחנו מעלים לכאן תמונות עבודות והמלצות אמיתיות של לקוחות. בינתיים, כתבו לנו בצ\'אט ונשמח לספר מה אפשר לעשות במקום שלכם.</p>'
 send = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z" transform="scale(-1,1) translate(-24,0)"/></svg>'
-write("index.html", head(home_t, home_d, "/", sch) + header() + f'''<main id="main"><section class="wa" id="chat" aria-label="צ'אט קבלת פנים"><div class="wa-h"><div class="av">י.ש</div><h1><b>{NAME}</b><small>{TAG}</small></h1></div><div class="wa-b" id="cb" role="log" aria-live="polite"></div><div class="wa-f"><input id="wi" placeholder="הקלידו הודעה" aria-label="הודעה לשליחה בוואטסאפ" maxlength="300"><button id="ws" aria-label="שליחה בוואטסאפ">{send}</button></div></section>
-<section class="wrap sec" id="services"><h2>השירותים שלנו</h2><div class="grid">{cards}</div></section>
-<section class="wrap sec"><h2>פרויקטים והמלצות</h2>{projects_html}</section>
-<section class="wrap sec"><h2>שאלות נפוצות</h2><div class="faq">{faq}</div></section>
-<section class="wrap sec cta" id="contact"><h2>צור קשר</h2><p>כתבו לנו בצ'אט בראש העמוד, או בוואטסאפ מהכפתור הצף.</p></section></main>''' + footer() + '<script src="/assets/config.js"></script><script src="/assets/app.js" defer></script></body></html>')
-
+allsv = [(s["icon"], s["name"], s["title"], "/" + s["slug"], COL[s["slug"]]) for s in SERVICES] + [(k, n, d, "/#order", COL[k]) for k, n, d in EXTRA]
+svcs = "".join(f'<a class="sv" style="--c:{c}" href="{u}"><div class="sa">{ic(k,"big")}</div><b>{n}</b><small>{E(d)}</small></a>' for k, n, d, u, c in allsv)
+sel = "".join(f"<option>{n}</option>" for _, n, _, _, _ in allsv) + "<option>אחר</option>"
+tiles = "".join(f'<div class="tile" style="--c:{c}">{ic(k)}<b>{n}</b><small>{d}</small></div>' for k, n, d, c in [("chat","ייעוץ והתאמה","לפי הצורך שלכם","#38bdf8"),("tool","התקנה מסודרת","כבילה וציוד","#ff8a1f"),("check","הסבר שימוש","לפני שמסיימים","#22c55e")])
+crow = lambda k, n, d, u, c, x="": f'<a class="rs" style="--c:{c}" href="{u}"{x}><span class="ib">{ic(k)}</span><span class="rt"><b>{n}</b><small>{d}</small></span>{ic("arrow","ar")}</a>'
+write("index.html", head(home_t, home_d, "/", sch) + header() + f'''<main id="main">
+<section class="open" id="top"><div class="wrap oh"><p class="eb">פתרונות חכמים. שקט נפשי.</p><h1>כל פתרונות התקשורת <em>והטכנולוגיה במקום אחד.</em></h1></div><div class="wrap wa-wrap"><div class="wa" id="chat" role="region" aria-label="צ'אט קבלת פנים"><div class="wa-h"><span class="av">{ic("bolt")}</span><span><b>{NAME}</b><small>מתח נמוך · תקשורת · בית חכם</small></span></div><div class="wa-b" id="cb" role="log" aria-live="polite"></div><div class="wa-f"><input id="wi" placeholder="כתבו כאן את השאלה..." aria-label="הודעה" maxlength="300"><button id="ws" aria-label="שליחה">{send}</button></div></div></div><a class="sd" href="#services">גללו לשירותים ↓</a></section>
+<section class="wrap"><div class="tiles">{tiles}</div></section>
+<section class="wrap sec" id="services"><div class="sh"><h2>השירותים <em>שלנו</em></h2></div><div class="svg">{svcs}</div></section>
+<section class="wrap sec" id="projects"><div class="sh"><h2>עבודות <em>שלנו</em></h2></div>{projects_html}</section>
+<section class="wrap sec" id="order"><p class="eb">הזמנת שירות</p><h2>בואו נתאים לכם <em>פתרון מדויק.</em></h2><p class="lead">משאירים פרטים וכותבים מה הצורך, ואנחנו נחזור אליכם. השליחה נעשית בוואטסאפ.</p>
+<form class="of" id="of"><label class="w2">איזה שירות אתם צריכים?<select name="s" required>{sel}</select></label><label>שם מלא<input name="n" required autocomplete="name" placeholder="הכניסו שם"></label><label>טלפון<input name="p" required type="tel" inputmode="tel" autocomplete="tel" placeholder="05X-XXXXXXX"></label><label>סוג הנכס<select name="t"><option>בית פרטי</option><option>עסק</option><option>בניין משותף</option></select></label><label>עיר / יישוב<input name="c" autocomplete="address-level2" placeholder="עיר / יישוב"></label><label class="w2">תיאור קצר של הצורך<textarea name="d" rows="3" placeholder="ספרו לנו מה תרצו להתקין או לתקן..."></textarea></label><button class="btn w2" type="submit">שליחת בקשת שירות {ic("arrow")}</button></form></section>
+<section class="wrap sec" id="faq"><h2>שאלות <em>נפוצות</em></h2><div class="faq">{faq}</div></section>
+<section class="wrap sec" id="contact"><p class="eb">צור קשר</p><h2>מתחילים <em>בשיחה.</em></h2><p class="lead">צריכים התקנה, תיקון או ייעוץ? בחרו איך נוח לכם ליצור קשר.</p><div class="rows">{crow("phone","שיחה טלפונית",PHONE,"tel:"+TEL,"#38bdf8")}{crow("wa","וואטסאפ","שליחת הודעה ותיאור הצורך",wa("שלום, הגעתי דרך האתר של י.ש פתרון ואשמח לפרטים."),"#22c55e",' target="_blank" rel="noopener"')}{crow("plus","השארת פרטים","מילוי טופס קצר","#order","#ff8a1f")}</div></section></main>''' + footer() + '<script src="/assets/config.js"></script><script src="/assets/app.js" defer></script></body></html>')
 urls = [""]
 for s in SERVICES:
     p = "/" + s["slug"]; urls.append(p)
@@ -145,15 +157,11 @@ for s in SERVICES:
       {"@context":"https://schema.org","@type":"Service","name":s["h1"],"description":s["desc"],"url":DOMAIN+p,"provider":{"@type":"LocalBusiness","name":NAME,"telephone":TEL,"url":DOMAIN+"/"},"areaServed":"IL"},
       {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in s["faq"]]})
     rel = "".join(f'<a href="/{o["slug"]}">{o["name"]}</a>' for o in SERVICES if o is not s)
-    write(s["slug"] + ".html", head(f'{s["title"]} | {NAME}', s["desc"], p, bc) + header() + f'''<main id="main" class="wrap page"><nav class="bc" aria-label="פירורי לחם"><a href="/">בית</a> / <span>{s["name"]}</span></nav><h1>{s["h1"]}</h1><p class="lead">{s["intro"]}</p>
+    write(s["slug"] + ".html", head(f'{s["title"]} | {NAME}', s["desc"], p, bc) + header() + f'''<main id="main" class="wrap page"><nav class="bc" aria-label="פירורי לחם"><a href="/">בית</a> / <span>{s["name"]}</span></nav><div class="pban" style="--c:{COL[s["slug"]]}">{ic(s["icon"],"big")}</div><h1>{s["h1"]}</h1><p class="lead">{s["intro"]}</p>
 <div class="two"><section><h2>למי זה מתאים</h2><ul>{li(s["who"])}</ul></section><section><h2>אילו בעיות אנחנו פותרים</h2><ul>{li(s["problems"])}</ul></section></div>
 <section><h2>היתרונות</h2><ul>{li(s["benefits"])}</ul></section><section><h2>שאלות נפוצות</h2><div class="faq">{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in s["faq"])}</div></section>
 <section class="cta"><h2>רוצים לשמוע עוד?</h2><div class="row">{cta(s["name"])}<a class="btn ghost" href="tel:{TEL}">{PHONE}</a></div></section><section><h2>שירותים נוספים</h2><div class="rel">{rel}</div></section></main>''' + footer() + "</body></html>")
 write("404.html", head("העמוד לא נמצא | " + NAME, "העמוד לא נמצא", "/404", '<meta name="robots" content="noindex">') + header() + '<main id="main" class="wrap page"><h1>העמוד לא נמצא</h1><p class="lead">חזרו לעמוד הבית ובחרו שירות.</p><a class="btn" href="/">לעמוד הבית</a></main>' + footer() + "</body></html>")
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{DOMAIN}{u or '/'}</loc></url>" for u in urls) + "</urlset>")
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
-write(
-    "google225e77db2b1a5cda.html",
-    "google-site-verification: google225e77db2b1a5cda.html\n"
-)
 print("built", len(urls), "pages ->", OUT)
